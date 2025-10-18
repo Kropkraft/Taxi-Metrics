@@ -1,0 +1,33 @@
+(function(){
+  const LS='taxi_pomichnyk_v2';
+  let state={profile:{},entries:[]};
+  // simple wizard
+  const step1=document.getElementById('step1'), step2=document.getElementById('step2'), step3=document.getElementById('step3'), step4=document.getElementById('step4'), step5=document.getElementById('step5');
+  document.getElementById('next1').addEventListener('click', ()=>{ state.profile.name=document.getElementById('driverName').value||'Водій'; state.profile.car=document.getElementById('carModel').value||''; save(); step1.style.display='none'; step2.style.display='block'; });
+  document.getElementById('back2').addEventListener('click', ()=>{ step2.style.display='none'; step1.style.display='block'; });
+  document.getElementById('next2').addEventListener('click', ()=>{ state.profile.consumption=Number(document.getElementById('consumption').value||7); state.profile.fuelPrice=Number(document.getElementById('fuelPrice').value||62); state.profile.wash=Number(document.getElementById('wash').value||150); save(); step2.style.display='none'; step3.style.display='block'; });
+  document.getElementById('back3').addEventListener('click', ()=>{ step3.style.display='none'; step2.style.display='block'; });
+  document.getElementById('next3').addEventListener('click', ()=>{ step3.style.display='none'; step4.style.display='block'; });
+  document.getElementById('back4').addEventListener('click', ()=>{ step4.style.display='none'; step3.style.display='block'; });
+  document.getElementById('openApp').addEventListener('click', ()=>{ document.getElementById('who').innerText=state.profile.name||'Водій'; document.getElementById('wizard').style.display='none'; document.getElementById('app').style.display='block'; render(); });
+  // CSV import
+  document.getElementById('csvFile').addEventListener('change', function(e){
+    const f=e.target.files[0]; if(!f) return; const r=new FileReader();
+    r.onload=function(ev){ const txt=ev.target.result; const lines=txt.split(/\r?\n/).filter(Boolean); document.getElementById('csvInfo').innerText='Завантажено '+lines.length+' рядків';
+      const delim = lines[0].includes(';')?';':',';
+      const header = lines[0].split(delim).map(h=>h.replace(/"/g,'').toLowerCase());
+      const idxDate = header.findIndex(h=>h.includes('дата'));
+      const idxSum = header.findIndex(h=>h.includes('сума'));
+      const idxDesc = header.findIndex(h=>h.includes('опис')||h.includes('призначення'));
+      for(let i=1;i<lines.length;i++){ const cols=lines[i].split(delim).map(c=>c.replace(/"/g,'')); const raw=cols[idxDate]||cols[0]; const date=raw.split(' ')[0].split('.').reverse().join('-'); const sum = Number((cols[idxSum]||'0').replace(',','.'))||0; const desc = cols[idxDesc]||''; let eEntry = state.entries.find(x=>x.date===date); if(!eEntry){ eEntry={date,revenue:0,fuel:0,other:0,km:0}; state.entries.push(eEntry); } if(/okko|wog|azs|азс|shell|bp/i.test(desc)) eEntry.fuel += Math.abs(sum); else if(/blablacar|bla ?bla/i.test(desc)) eEntry.revenue += Math.abs(sum); else if(sum>0) eEntry.revenue+=sum; else eEntry.other += Math.abs(sum); }
+      save(); render();
+    };
+    r.readAsText(f,'windows-1251');
+  });
+  // save/load
+  function save(){ localStorage.setItem(LS, JSON.stringify(state)); }
+  function load(){ const raw=localStorage.getItem(LS); if(raw) state=JSON.parse(raw); }
+  load();
+  function render(){ const rec=document.getElementById('records'); rec.innerHTML=''; state.entries.sort((a,b)=>b.date.localeCompare(a.date)).forEach(e=>{ const d=document.createElement('div'); d.innerText = e.date + ' — виручка: ' + (e.revenue||0) + ' грн, пальне: ' + (e.fuel||0) + ' грн, інші: ' + (e.other||0) + ' грн'; rec.appendChild(d); }); const sum=document.getElementById('summary'); const totals=state.entries.reduce((a,b)=>{ a.rev+=b.revenue||0; a.fuel+=b.fuel||0; a.other+=b.other||0; return a; },{rev:0,fuel:0,other:0}); sum.innerText = 'Всього виручка: '+totals.rev+' грн | Паливо: '+totals.fuel+' грн | Інші: '+totals.other+' грн'; }
+  render();
+})();
