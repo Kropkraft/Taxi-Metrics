@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Taxi Помічник водія</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>🚖 Taxi Помічник водія</h1>
+    <section id="wizard">
+      <!-- майстер: кроки з простими полями -->
+      <div id="step1">
+        <h2>Крок 1 — Основне</h2>
+        <input id="driverName" placeholder="Ім'я / Позивний">
+        <input id="carModel" placeholder="Авто (модель, рік)">
+        <button id="next1">Далі</button>
+      </div>
+      <div id="step2" style="display:none">
+        <h2>Крок 2 — Параметри витрат</h2>
+        <input id="consumption" type="number" value="7" placeholder="Л/100км">
+        <input id="fuelPrice" type="number" value="62" placeholder="грн/л">
+        <input id="wash" type="number" value="150" placeholder="Мийка грн/день">
+        <button id="back2">Назад</button><button id="next2">Далі</button>
+      </div>
+      <div id="step3" style="display:none">
+        <h2>Крок 3 — Імпорт CSV (Privat24)</h2>
+        <input id="csvFile" type="file" accept=".csv">
+        <div id="csvInfo">Нема файлу</div>
+        <button id="back3">Назад</button><button id="next3">Далі</button>
+      </div>
+      <div id="step4" style="display:none">
+        <h2>Крок 4 — Google Drive</h2>
+        <input id="googleClientId" placeholder="Client ID">
+        <input id="redirectUri" placeholder="Redirect URI (вставити URL GitHub Pages)">
+        <button id="back4">Назад</button><button id="authorize">Авторизуватись</button>
+        <div id="authStatus"></div>
+      </div>
+      <div id="step5" style="display:none">
+        <h2>Готово</h2>
+        <button id="openApp">Відкрити додаток</button>
+      </div>
+    </section>
+
+    <section id="app" style="display:none">
+      <div>Привіт, <span id="who"></span></div>
+      <div>
+        <input id="filterDate" type="date">
+        <button id="saveDrive">Зберегти в Drive</button>
+        <button id="loadDrive">Завантажити з Drive</button>
+      </div>
+      <div id="summary"></div>
+      <div id="records"></div>
+      <div>
+        <button id="startVoice">🎤 Голосовий помічник</button>
+        <div id="voiceOut"></div>
+      </div>
+    </section>
+  </main>
+<script src="app.js"></script>
+</body>
+</html>
